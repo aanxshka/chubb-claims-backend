@@ -23,13 +23,12 @@ that claimants can "provide additional information when asked."
 **Accepted:** Submitted -> UnderReview -> (AdditionalInfoRequested <->
 UnderReview) -> Approved/Rejected -> Settled, implemented as a static lookup
 table (`ClaimStateMachine`) rather than scattered if/else checks.
-**Challenged:** [EDIT ME - e.g. "Initially the AI put the transition rules
-directly inside ClaimsService methods. I pushed back and asked for them
-centralised in one place so the whole lifecycle is readable and defensible in
-one file, not scattered across five methods."]
-**Overrode:** [EDIT ME - note anywhere you changed a name, a rule, or a status
-that didn't match how you'd actually describe the domain. If you didn't
-override anything at this stage, say so honestly rather than inventing one.]
+**Challenged:** The AI initially had transition rules inline in service methods; 
+I asked for them centralized into one ClaimStateMachine class so the whole 
+lifecycle is readable in one place.
+**Overrode:** I kept the AI's proposed lifecycle as-is — 
+it matched the brief's requirement for an 'additional info requested' state, 
+so I didn't see a reason to change it.
 
 ## Data layer
 
@@ -55,9 +54,9 @@ same `Transition()` method that changes status - so it's structurally
 impossible to change a claim's status without an audit record. Left the
 actual Kafka producer out of scope given the time cap, but structured
 `RecordEvent` as the natural place to add a broker publish call.
-**Overrode:** [EDIT ME - if you decided against a full Kafka implementation
-even as a stretch goal, or decided to add one, note the reasoning here in
-your own words for the walkthrough.]
+**Overrode:** I decided not to implement a full Kafka producer given the time cap, 
+and confirmed with the AI that documenting where it would plug in was a reasonable 
+trade-off to state explicitly rather than leave unaddressed.
 
 ## API surface
 
@@ -70,9 +69,6 @@ HTTP, and keeps the controller code honest about what it is - routing, not
 logic.
 
 ## What I'd tackle next with more time
-
-[EDIT ME - be specific, this is a direct question in the walkthrough. Ideas to
-consider and personalise:]
 - Real Kafka integration: publish a `ClaimStatusChanged` event on every
   transition, so downstream services (notifications, reporting) could
   subscribe without polling the claims API.
