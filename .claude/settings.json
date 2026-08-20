@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:5299/api/claims)",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s http://localhost:5299/api/officers)",
+      "Bash(curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X POST http://localhost:5299/api/claims/48174a08-9ff8-451d-b8fb-7f572524b778/pickup -H 'Content-Type: application/json' -d '{\"officerId\":\"8a26d0ad-3181-47fb-a199-6a447b4d66d5\"}')",
+      "Bash(xargs -I{} sh -c 'echo ==={}===; cat {}')",
+      "Read(//tmp/**)",
+      "Read(//private/tmp/**)"
+    ]
+  }
+}

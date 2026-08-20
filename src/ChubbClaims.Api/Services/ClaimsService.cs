@@ -189,7 +189,7 @@ public class ClaimsService : IClaimsService
 
     private void RecordEvent(Claim claim, ClaimStatus from, ClaimStatus to, string triggeredBy, string? note)
     {
-        claim.Events.Add(new ClaimEvent
+        var claimEvent = new ClaimEvent
         {
             Id = Guid.NewGuid(),
             ClaimId = claim.Id,
@@ -198,6 +198,16 @@ public class ClaimsService : IClaimsService
             TriggeredBy = triggeredBy,
             Note = note,
             OccurredAt = DateTime.UtcNow
-        });
+        };
+
+        // Track this explicitly via the DbSet rather than only appending to
+        // claim.Events. EF only discovers nav-collection additions when it
+        // walks the graph during SaveChanges, and because Id is already set
+        // to a real Guid at that point, EF's cascade-add heuristic assumes
+        // the row already exists and issues an UPDATE instead of an INSERT
+        // (0 rows affected -> DbUpdateConcurrencyException). Adding it to the
+        // DbSet directly marks it Added unambiguously.
+        _db.ClaimEvents.Add(claimEvent);
+        claim.Events.Add(claimEvent);
     }
 }

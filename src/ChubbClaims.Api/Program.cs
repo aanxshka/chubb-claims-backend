@@ -11,8 +11,9 @@ builder.Services.AddSwaggerGen();
 
 // SQLite file lives alongside the app - zero external setup required to run this locally.
 builder.Services.AddDbContext<ClaimsDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default")
-        ?? "Data Source=chubbclaims.db"));
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("Default") ?? "Data Source=chubbclaims.db",
+        sqliteOptions => sqliteOptions.MaxBatchSize(1)));
 
 builder.Services.AddScoped<IClaimsService, ClaimsService>();
 
@@ -26,6 +27,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ClaimsDbContext>();
     db.Database.EnsureCreated();
+    db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;"); // added fix for SQLite bug 
     DevSeeder.SeedIfEmpty(db);
 }
 
