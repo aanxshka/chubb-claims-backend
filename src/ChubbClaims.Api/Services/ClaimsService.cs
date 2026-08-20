@@ -146,12 +146,14 @@ public class ClaimsService : IClaimsService
             .GroupBy(c => c.Type)
             .ToDictionary(g => g.Key, g => g.Sum(c => c.EstimatedAmount));
 
+        // total exposure + exposure by status category 
         return new LiabilityExposureResult(
             TotalExposure: openClaims.Sum(c => c.EstimatedAmount),
             ExposureByType: byType,
             OpenClaimCount: openClaims.Count);
     }
 
+    // how many officers in each stage 
     public async Task<Dictionary<ClaimStatus, int>> GetOfficerWorkloadAsync(Guid officerId)
     {
         return await _db.Claims

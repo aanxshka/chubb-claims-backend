@@ -24,3 +24,9 @@ public class ClaimEvent
 
     public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
 }
+
+/* KAFKA 
+Can add a Kafka producer call - publish a ClaimStatusChanged even to a topic right after writing the ClaimEvent
+Downstream consumers (e.g. a notification service telling the claimant their claim moved) could subscribe to that topic 
+and react independently without my API having to wait for them or know they exist 
+*/

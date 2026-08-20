@@ -54,7 +54,7 @@ public record ClaimResponse(
         c.RejectionReason,
         c.CreatedAt,
         c.UpdatedAt,
-        ClaimStateMachine.GetAllowedNextStates(c.Status),
+        ClaimStateMachine.GetAllowedNextStates(c.Status), // frontend does not need to know business rules, they can just render a button for each item in the list 
         includeEvents
             ? c.Events.Select(e => new ClaimEventResponse(e.FromStatus, e.ToStatus, e.TriggeredBy, e.Note, e.OccurredAt)).ToList()
             : null);

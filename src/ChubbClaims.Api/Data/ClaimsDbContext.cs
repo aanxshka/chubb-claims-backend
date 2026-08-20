@@ -29,7 +29,7 @@ public class ClaimsDbContext : DbContext
         // if the enum ordering ever changes.
         modelBuilder.Entity<Claim>()
             .Property(c => c.Status)
-            .HasConversion<string>();
+            .HasConversion<string>(); // saves the actual string instead of the "hidden assigned number" 
 
         modelBuilder.Entity<Claim>()
             .Property(c => c.Type)
@@ -49,7 +49,9 @@ public class ClaimsDbContext : DbContext
             .Property(c => c.EstimatedAmount)
             .HasColumnType("decimal(18,2)");
 
-        // Index the column we'll filter/sort a claims officer's workload by most often.
+        // Index these two columns to build a "fast lookup" structure --> showing all claims of a 
+        // certain status or assigned officer can be done efficeintly because datbase will jump straight 
+        // to matching rows rather than scanning the whole database (even as data grows, query will be fast)
         modelBuilder.Entity<Claim>()
             .HasIndex(c => c.Status);
 

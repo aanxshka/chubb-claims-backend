@@ -1,6 +1,8 @@
+using ChubbClaims.Api.Data;
 using ChubbClaims.Api.Domain;
 using ChubbClaims.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChubbClaims.Api.Controllers;
 
@@ -9,16 +11,25 @@ namespace ChubbClaims.Api.Controllers;
 public class OfficersController : ControllerBase
 {
     private readonly IClaimsService _claimsService;
+    private readonly ClaimsDbContext _db;
 
-    public OfficersController(IClaimsService claimsService)
+    public OfficersController(IClaimsService claimsService, ClaimsDbContext db)
     {
         _claimsService = claimsService;
+        _db = db;
     }
 
-    /// <summary>
-    /// Claim counts grouped by status for this officer - "how much do I have
-    /// in review vs waiting on the claimant vs ready to settle" at a glance.
-    /// </summary>
+    /// <summary>Lists all officers - convenience endpoint for finding IDs to test with.</summary>
+    [HttpGet]
+    public async Task<ActionResult<List<object>>> ListOfficers()
+    {
+        var officers = await _db.ClaimsOfficers
+            .Select(o => new { o.Id, o.FullName, o.Email })
+            .ToListAsync();
+
+        return Ok(officers);
+    }
+
     [HttpGet("{officerId:guid}/workload")]
     public async Task<ActionResult<Dictionary<ClaimStatus, int>>> GetWorkload(Guid officerId)
     {
